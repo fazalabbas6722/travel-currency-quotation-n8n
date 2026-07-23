@@ -1,0 +1,137 @@
+{
+  "name": "M01-P03 Travel Agency Live Currency Quotation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "50d8fffa-befc-4ee1-bb66-f17d320b6820",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -608,
+        -112
+      ],
+      "id": "aeefbef9-7106-4fca-89a5-10aaa0e29e26",
+      "name": "Receive Quotation Request",
+      "webhookId": "50d8fffa-befc-4ee1-bb66-f17d320b6820"
+    },
+    {
+      "parameters": {
+        "url": "https://api.exchangerate-api.com/v4/latest/USD",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -384,
+        -112
+      ],
+      "id": "b12aae0d-14f2-4621-8e0b-7c02a6c84613",
+      "name": "Fetch USD to PKR Rate"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4271b5e4-e421-4b50-a1a9-a0899029c330",
+              "name": "pkr_rate",
+              "value": "={{ $json.rates.PKR }}",
+              "type": "number"
+            },
+            {
+              "id": "591966e3-d2cb-44ab-b7ee-f241af48dc49",
+              "name": "total_pkr",
+              "value": "= {{ $json.rates.PKR * $('Receive Quotation Request').item.json.body.budget_usd}}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -144,
+        -112
+      ],
+      "id": "1bd8fbfc-36ac-4db4-a025-810339d12a75",
+      "name": "Calculate PKR Amount"
+    },
+    {
+      "parameters": {
+        "sendTo": "fazalabbas6722@gmail.com",
+        "subject": "=Your Travel Quotation to {{ $('Receive Quotation Request').item.json.body.destination }}",
+        "message": "=<p>Dear <strong></strong>,{{ $('Receive Quotation Request').item.json.body.customer_name }}</p>\n\n<p>Thank you for your travel inquiry to <strong>{{ $('Receive Quotation Request').item.json.body.destination }}</strong>.</p>\n\n<p>Your budget: <strong> {{ $('Receive Quotation Request').item.json.body.budget_usd }}USD</strong><br>\nCurrent exchange rate: <strong>1 USD = {{ $json.pkr_rate }} PKR</strong><br>\nEstimated total in PKR: <strong>{{ $json.total_pkr }} PKR</strong></p>\n\n<p>This is a preliminary quotation. Our team will contact you shortly.</p>\n\n<p>Best regards,<br>\nTravel Agency Automation System</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        80,
+        -112
+      ],
+      "id": "3cee30ee-6c98-40f4-8b79-d2339b03967e",
+      "name": "Send Quotation Email",
+      "webhookId": "ad01f925-9d55-4880-9f1d-75c7df0ca65f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xdYQFc2xR7jjRcSq",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive Quotation Request": {
+      "main": [
+        [
+          {
+            "node": "Fetch USD to PKR Rate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch USD to PKR Rate": {
+      "main": [
+        [
+          {
+            "node": "Calculate PKR Amount",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate PKR Amount": {
+      "main": [
+        [
+          {
+            "node": "Send Quotation Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "5ff1b2a4-d080-4d91-ae6e-1d7747cca56e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "05c8ce08bbb6c03878849c0f76eb3dedf7f9cdc67707bcc279c33e80c27e7e17"
+  },
+  "nodeGroups": [],
+  "id": "gGdr59SvstjFGU0c",
+  "tags": []
+}
