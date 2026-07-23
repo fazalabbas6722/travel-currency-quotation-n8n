@@ -15,3 +15,4 @@ An automated n8n workflow that:
 4. Sends a professional HTML quotation email to the customer instantly
 
 ## Workflow Architecture
+![Workflow Architecture](Workflow_Architecture.png)
