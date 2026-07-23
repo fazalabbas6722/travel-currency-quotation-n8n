@@ -16,3 +16,4 @@ An automated n8n workflow that:
 
 ## Workflow Architecture
 ![Workflow Architecture](Workflow_Architecture.png)
+![Sample Quotation Email](Mail%20Screenshot.png)
